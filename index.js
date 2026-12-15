@@ -18,8 +18,8 @@ const PORT = process.env.PORT || 3000;
 
 // Weather data: 10 minutes
 const weatherCache = new NodeCache({
-    stdTTL: 600,
-    checkperiod: 120
+    stdTTL: 3600,
+    checkperiod: 600
 });
 
 // City coordinates: 30 days
