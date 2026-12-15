@@ -2,6 +2,7 @@
 import "dotenv/config";
 import express from "express";
 import axios from "axios";
+import NodeCache from "node-cache";
 
 import getFashionRecommendations from "./utils/fashion.js";
 import getActivitySuggestions from "./utils/activities.js";
@@ -10,10 +11,33 @@ import getClothingProducts from "./utils/products.js";
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// ==========================================
+// CACHE CONFIGURATION
+// ==========================================
+
+// Weather data: 10 minutes
+const weatherCache = new NodeCache({
+    stdTTL: 600,
+    checkperiod: 120
+});
+
+// City coordinates: 30 days
+const locationCache = new NodeCache({
+    stdTTL: 2592000,
+    checkperiod: 600
+});
+
+// ==========================================
+// EXPRESS CONFIGURATION
+// ==========================================
+
 app.set("view engine", "ejs");
 app.use(express.static("public"));
 
-// Weather descriptions
+// ==========================================
+// WEATHER DESCRIPTIONS
+// ==========================================
+
 function getWeatherDescription(code) {
     const weatherCodes = {
         0: "Clear Sky ☀️",
@@ -42,14 +66,136 @@ function getWeatherDescription(code) {
     return weatherCodes[code] || "Unknown Weather";
 }
 
-// Homepage
+// ==========================================
+// CITY GEOCODING WITH CACHE
+// ==========================================
+
+async function getCityLocation(city) {
+
+    const cityKey = city.toLowerCase();
+
+    // Check cache first
+    let location = locationCache.get(cityKey);
+
+    if (location) {
+        console.log(`Location cache HIT: ${city}`);
+        return location;
+    }
+
+    console.log(`Location cache MISS: ${city}`);
+
+    const response = await axios.get(
+        "https://geocoding-api.open-meteo.com/v1/search",
+        {
+            params: {
+                name: city,
+                count: 1,
+                language: "en",
+                format: "json"
+            },
+            timeout: 10000
+        }
+    );
+
+    location = response.data.results?.[0];
+
+    if (location) {
+        locationCache.set(cityKey, location);
+    }
+
+    return location;
+}
+
+// ==========================================
+// WEATHER DATA WITH CACHE
+// ==========================================
+
+async function getWeatherData(latitude, longitude) {
+
+    const weatherKey = `${latitude}_${longitude}`;
+
+    // Check cache first
+    let weather = weatherCache.get(weatherKey);
+
+    if (weather) {
+        console.log(`Weather cache HIT: ${weatherKey}`);
+        return weather;
+    }
+
+    console.log(`Weather cache MISS: ${weatherKey}`);
+
+    const response = await axios.get(
+        "https://api.open-meteo.com/v1/forecast",
+        {
+            params: {
+                latitude,
+                longitude,
+
+                current: [
+                    "temperature_2m",
+                    "relative_humidity_2m",
+                    "apparent_temperature",
+                    "is_day",
+                    "precipitation",
+                    "weather_code",
+                    "wind_speed_10m"
+                ].join(","),
+
+                hourly: [
+                    "temperature_2m",
+                    "relative_humidity_2m",
+                    "apparent_temperature",
+                    "precipitation_probability",
+                    "precipitation",
+                    "weather_code",
+                    "wind_speed_10m",
+                    "uv_index",
+                    "is_day"
+                ].join(","),
+
+                daily: [
+                    "weather_code",
+                    "temperature_2m_max",
+                    "temperature_2m_min",
+                    "apparent_temperature_max",
+                    "apparent_temperature_min",
+                    "precipitation_probability_max",
+                    "uv_index_max",
+                    "wind_speed_10m_max"
+                ].join(","),
+
+                timezone: "auto",
+                forecast_days: 7
+            },
+
+            timeout: 15000
+        }
+    );
+
+    weather = response.data;
+
+    // Store successful response
+    weatherCache.set(weatherKey, weather);
+
+    return weather;
+}
+
+// ==========================================
+// HOMEPAGE
+// ==========================================
+
 app.get("/", (req, res) => {
     res.render("index");
 });
 
-// Weather search
+// ==========================================
+// WEATHER SEARCH
+// ==========================================
+
 app.get("/weather", async (req, res) => {
+
     try {
+
         const city = req.query.city?.trim();
 
         if (!city) {
@@ -59,19 +205,7 @@ app.get("/weather", async (req, res) => {
         }
 
         // Find city coordinates
-        const locationResponse = await axios.get(
-            "https://geocoding-api.open-meteo.com/v1/search",
-            {
-                params: {
-                    name: city,
-                    count: 1,
-                    language: "en",
-                    format: "json"
-                }
-            }
-        );
-
-        const location = locationResponse.data.results?.[0];
+        const location = await getCityLocation(city);
 
         if (!location) {
             return res.status(404).send(
@@ -86,61 +220,19 @@ app.get("/weather", async (req, res) => {
             country
         } = location;
 
-        // Retrieve current, hourly and seven-day weather
-        const weatherResponse = await axios.get(
-            "https://api.open-meteo.com/v1/forecast",
-            {
-                params: {
-                    latitude,
-                    longitude,
-
-                    current: [
-                        "temperature_2m",
-                        "relative_humidity_2m",
-                        "apparent_temperature",
-                        "is_day",
-                        "precipitation",
-                        "weather_code",
-                        "wind_speed_10m"
-                    ].join(","),
-
-                    hourly: [
-                        "temperature_2m",
-                        "relative_humidity_2m",
-                        "apparent_temperature",
-                        "precipitation_probability",
-                        "precipitation",
-                        "weather_code",
-                        "wind_speed_10m",
-                        "uv_index",
-                        "is_day"
-                    ].join(","),
-
-                    daily: [
-                        "weather_code",
-                        "temperature_2m_max",
-                        "temperature_2m_min",
-                        "apparent_temperature_max",
-                        "apparent_temperature_min",
-                        "precipitation_probability_max",
-                        "uv_index_max",
-                        "wind_speed_10m_max"
-                    ].join(","),
-
-                    timezone: "auto",
-                    forecast_days: 7
-                }
-            }
+        // Retrieve weather data
+        const weather = await getWeatherData(
+            latitude,
+            longitude
         );
 
-        const weather = weatherResponse.data;
         const daily = weather.daily;
         const hourly = weather.hourly;
 
         // Available forecast dates
         const availableDates = daily.time;
 
-        // Use selected date or default to today
+        // Selected date or today
         const requestedDate = req.query.date;
 
         const selectedIndex = requestedDate
@@ -157,45 +249,67 @@ app.get("/weather", async (req, res) => {
 
         const isToday = selectedIndex === 0;
 
-        // Prepare selected day's daily weather
+        // ==========================================
+        // SELECTED DAY'S DAILY WEATHER
+        // ==========================================
+
         const selectedDaily = {};
 
         Object.keys(daily).forEach(key => {
+
             selectedDaily[key] = [
                 daily[key][selectedIndex]
             ];
+
         });
 
-        // Prepare selected day's hourly weather
+        // ==========================================
+        // SELECTED DAY'S HOURLY WEATHER
+        // ==========================================
+
         const hourlyIndices = hourly.time
-            .map((time, index) => ({ time, index }))
+            .map((time, index) => ({
+                time,
+                index
+            }))
             .filter(item => {
+
                 const belongsToDate =
                     item.time.startsWith(selectedDate);
 
-                // For today, only include the remaining hours
+                // For today, only show remaining hours
                 if (isToday) {
+
                     return (
                         belongsToDate &&
                         item.time >= weather.current.time
                     );
+
                 }
 
                 return belongsToDate;
+
             })
             .map(item => item.index);
 
         const selectedHourly = {};
 
         Object.keys(hourly).forEach(key => {
+
             selectedHourly[key] = hourlyIndices.map(
                 index => hourly[key][index]
             );
+
         });
 
-        // Selected date's weather for fashion recommendations
+        // ==========================================
+        // FASHION RECOMMENDATIONS
+        // ==========================================
+
         const selectedWeather = {
+
             current: {
+
                 temperature_2m:
                     daily.temperature_2m_max[selectedIndex],
 
@@ -215,19 +329,29 @@ app.get("/weather", async (req, res) => {
                     daily.weather_code[selectedIndex],
 
                 is_day: 1
+
             },
 
             daily: selectedDaily
+
         };
 
-        // Activity data:
-        // Current conditions plus hourly weather for the selected date
+        // ==========================================
+        // ACTIVITY SUGGESTIONS
+        // ==========================================
+
         const activityWeather = {
+
             current: weather.current,
+
             hourly: selectedHourly,
+
             daily: selectedDaily,
+
             selectedDate,
+
             isToday
+
         };
 
         // Generate recommendations
@@ -237,33 +361,59 @@ app.get("/weather", async (req, res) => {
         const activities =
             getActivitySuggestions(activityWeather);
 
-        // Retrieve matching fashion images
+        // ==========================================
+        // CLOTHING PRODUCT IMAGES
+        // ==========================================
+
         let maleProducts = [];
         let femaleProducts = [];
 
         try {
-            [maleProducts, femaleProducts] = await Promise.all([
-                getClothingProducts("men", fashion.maleOutfit),
-                getClothingProducts("women", fashion.femaleOutfit)
-            ]);
+
+            [maleProducts, femaleProducts] =
+                await Promise.all([
+
+                    getClothingProducts(
+                        "men",
+                        fashion.maleOutfit
+                    ),
+
+                    getClothingProducts(
+                        "women",
+                        fashion.femaleOutfit
+                    )
+
+                ]);
+
         } catch (error) {
+
             console.error(
                 "Clothing image error:",
-                error.message
+                error.response?.data || error.message
             );
+
         }
 
-        // Prepare forecast descriptions
+        // ==========================================
+        // DAILY FORECAST DESCRIPTIONS
+        // ==========================================
+
         const dailyDescriptions = daily.weather_code.map(
             code => getWeatherDescription(code)
         );
 
-        // Render dashboard
+        // ==========================================
+        // RENDER WEATHER DASHBOARD
+        // ==========================================
+
         res.render("dashboard", {
+
             city: name,
+
             country,
 
             current: selectedWeather.current,
+
             daily,
 
             description: getWeatherDescription(
@@ -273,28 +423,50 @@ app.get("/weather", async (req, res) => {
             dailyDescriptions,
 
             selectedDate,
+
             availableDates,
 
             fashion,
+
             activities,
 
             maleProducts,
+
             femaleProducts
+
         });
 
     } catch (error) {
+
         console.error(
             "Weather API Error:",
             error.response?.data || error.message
         );
 
+        const status = error.response?.status;
+
+        if (status === 429) {
+            return res.status(503).send(
+                "Weather service is temporarily busy. Please try again later."
+            );
+        }
+
         res.status(500).send(
             "Something went wrong while retrieving the weather. Please try again."
         );
+
     }
+
 });
 
-// Start server
+// ==========================================
+// START SERVER
+// ==========================================
+
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+
+    console.log(
+        `WeatherWise server running on port ${PORT}`
+    );
+
 });
