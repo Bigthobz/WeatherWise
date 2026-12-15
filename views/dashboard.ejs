@@ -5,331 +5,403 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <meta name="theme-color" content="#f4f7fb">
+    <meta name="description" content="WeatherWise provides weather forecasts, clothing recommendations and activity suggestions.">
+
     <title>Weather in <%= city %> | WeatherWise</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="/css/styles.css">
 </head>
 
 <body>
 
-    <header>
-        <div class="container nav">
-            <a href="/" class="logo">🌤️ WeatherWise</a>
-            <a href="/" class="btn">New Search</a>
-        </div>
+    <!-- Navigation -->
+    <header class="site-header">
+        <nav class="container nav">
+            <a href="/" class="logo">
+                <span class="logo-icon">☀</span>
+                <span>WeatherWise</span>
+            </a>
+
+            <a href="/" class="nav-button">
+                New Search <span>↗</span>
+            </a>
+        </nav>
     </header>
 
-    <main class="container">
+    <main class="container dashboard">
 
-        <h2 class="section-title">
-            Weather in <%= city %>, <%= country %>
-        </h2>
+        <!-- Location Heading -->
+        <section class="location-heading">
+            <div>
+                <p class="eyebrow">YOUR WEATHER DASHBOARD</p>
+                <h1>Weather in <%= city %></h1>
+                <p class="location-subtitle">
+                    <%= country %> <span>·</span> Forecast for <%= selectedDate %>
+                </p>
+            </div>
+        </section>
 
-       
-<!-- Selected Day Weather -->
-<section class="weather-card">
+        <!-- Main Weather Forecast -->
+        <section class="weather-hero">
 
-    <h3>🌤️ Weather Forecast</h3>
+            <div class="weather-hero-top">
+                <div>
+                    <span class="eyebrow light">SELECTED DAY FORECAST</span>
+                    <h2><%= description %></h2>
+                    <p class="hero-date"><%= selectedDate %></p>
+                </div>
 
-    <p>
-        Forecast for
-        <strong><%= selectedDate %></strong>
-    </p>
+                <div class="weather-symbol">🌤️</div>
+            </div>
 
-    <div class="temperature">
-        <%= Math.round(weatherBriefing.maxTemp) %>°C
-    </div>
+            <div class="hero-temperature">
+                <span class="temperature">
+                    <%= Math.round(weatherBriefing.maxTemp) %>°
+                </span>
+                <span class="temperature-unit">C</span>
+            </div>
 
-    <h2><%= description %></h2>
+            <div class="hero-range">
+                <span>
+                    High <strong><%= Math.round(weatherBriefing.maxTemp) %>°C</strong>
+                </span>
 
-    <p>
-        High: <strong><%= Math.round(weatherBriefing.maxTemp) %>°C</strong>
-        |
-        Low: <strong><%= Math.round(weatherBriefing.minTemp) %>°C</strong>
-    </p>
+                <span class="range-divider">|</span>
 
-    <p>
-        Feels like:
-        <strong>
-            <%= Math.round(weatherBriefing.minFeelsLike) %>°C –
-            <%= Math.round(weatherBriefing.maxFeelsLike) %>°C
-        </strong>
-    </p>
+                <span>
+                    Low <strong><%= Math.round(weatherBriefing.minTemp) %>°C</strong>
+                </span>
+            </div>
 
-    <div class="weather-details">
+            <div class="feels-like">
+                Feels like
+                <strong>
+                    <%= Math.round(weatherBriefing.minFeelsLike) %>°C –
+                    <%= Math.round(weatherBriefing.maxFeelsLike) %>°C
+                </strong>
+            </div>
 
-        <div class="detail">
-            <strong>💧 Average Humidity</strong>
-            <p>
-                <%= weatherBriefing.averageHumidity !== null
-                    ? weatherBriefing.averageHumidity + "%"
-                    : "N/A" %>
-            </p>
-        </div>
+        </section>
 
-        <div class="detail">
-            <strong>💨 Maximum Wind</strong>
-            <p><%= weatherBriefing.windSpeed %> km/h</p>
-        </div>
+        <!-- Weather Metrics -->
+        <section class="metrics-section">
 
-        <div class="detail">
-            <strong>🌧️ Rain Probability</strong>
-            <p><%= weatherBriefing.rainChance %>%</p>
-        </div>
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">WEATHER CONDITIONS</p>
+                    <h2>Today's Details</h2>
+                </div>
+            </div>
 
-        <div class="detail">
-            <strong>🌦️ Expected Rainfall</strong>
-            <p><%= weatherBriefing.expectedRainfall %> mm</p>
-        </div>
+            <div class="metrics-grid">
 
-        <div class="detail">
-            <strong>☀️ UV Index</strong>
-            <p><%= weatherBriefing.uvIndex %></p>
-        </div>
+                <article class="metric-card">
+                    <div class="metric-icon humidity-icon">💧</div>
+                    <p>Average Humidity</p>
+                    <h3>
+                        <%= weatherBriefing.averageHumidity !== null
+                            ? weatherBriefing.averageHumidity + "%"
+                            : "N/A" %>
+                    </h3>
+                </article>
 
-    </div>
+                <article class="metric-card">
+                    <div class="metric-icon wind-icon">💨</div>
+                    <p>Maximum Wind</p>
+                    <h3><%= weatherBriefing.windSpeed %> <small>km/h</small></h3>
+                </article>
 
-</section>
+                <article class="metric-card">
+                    <div class="metric-icon rain-icon">🌧️</div>
+                    <p>Rain Probability</p>
+                    <h3><%= weatherBriefing.rainChance %><small>%</small></h3>
+                </article>
 
-<!-- Weather Briefing -->
-<section class="weather-card">
+                <article class="metric-card">
+                    <div class="metric-icon rainfall-icon">🌦️</div>
+                    <p>Expected Rainfall</p>
+                    <h3><%= Number(weatherBriefing.expectedRainfall).toFixed(1) %> <small>mm</small></h3>
+                </article>
 
-    <h3>🌍 Weather Briefing</h3>
+                <article class="metric-card">
+                    <div class="metric-icon uv-icon">☀️</div>
+                    <p>UV Index</p>
+                    <h3><%= weatherBriefing.uvIndex %></h3>
+                </article>
 
-    <p><%= weatherBriefing.summary %></p>
+            </div>
+        </section>
 
-    <% if (weatherBriefing.tips.length > 0) { %>
+        <!-- Weather Briefing -->
+        <section class="briefing-section">
 
-        <h4>Things to Know</h4>
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">WEATHER INTELLIGENCE</p>
+                    <h2>Weather Briefing</h2>
+                </div>
+                <span class="section-icon">🌍</span>
+            </div>
 
-        <ul>
-            <% weatherBriefing.tips.forEach(tip => { %>
-                <li><%= tip %></li>
-            <% }) %>
-        </ul>
+            <div class="briefing-summary">
+                <span class="briefing-label">THE BIG PICTURE</span>
+                <p><%= weatherBriefing.summary %></p>
+            </div>
 
-    <% } %>
+            <div class="briefing-columns">
 
-</section>
+                <% if (weatherBriefing.insights.length > 0) { %>
+                    <article class="briefing-card">
+                        <div class="briefing-card-heading">
+                            <span>01</span>
+                            <h3>What This Means</h3>
+                        </div>
 
+                        <ul>
+                            <% weatherBriefing.insights.forEach(insight => { %>
+                                <li><%= insight %></li>
+                            <% }) %>
+                        </ul>
+                    </article>
+                <% } %>
+
+                <article class="briefing-card recommendation-card">
+                    <div class="briefing-card-heading">
+                        <span>02</span>
+                        <h3>Practical Recommendations</h3>
+                    </div>
+
+                    <ul>
+                        <% weatherBriefing.recommendations.forEach(recommendation => { %>
+                            <li><%= recommendation %></li>
+                        <% }) %>
+                    </ul>
+                </article>
+
+            </div>
+        </section>
 
         <!-- Seven Day Forecast -->
-        <h2 class="section-title">📅 7-Day Forecast</h2>
+        <section class="forecast-section">
 
-        <section class="forecast-grid">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">PLAN AHEAD</p>
+                    <h2>7-Day Forecast</h2>
+                </div>
+            </div>
 
-            <% daily.time.forEach((date, index) => { %>
+            <div class="forecast-grid">
 
-                <div class="forecast-card">
-
-                    <h3>
-                        <%= index === 0 ? "Today" : date %>
-                    </h3>
-
-                    <p><%= dailyDescriptions[index] %></p>
-
-                    <p>
-                        <strong>
-                            <%= Math.round(daily.temperature_2m_max[index]) %>°C
-                        </strong>
-                    </p>
-
-                    <p>
-                        Low:
-                        <%= Math.round(daily.temperature_2m_min[index]) %>°C
-                    </p>
-
-                    <p>
-                        🌧️ Rain chance:
-                        <%= daily.precipitation_probability_max[index] ?? "N/A" %>%
-                    </p>
-
-                    <p>
-                        ☀️ UV:
-                        <%= daily.uv_index_max[index] %>
-                    </p>
+                <% daily.time.forEach((date, index) => { %>
 
                     <a
                         href="/weather?city=<%= encodeURIComponent(city) %>&date=<%= date %>"
-                        class="btn"
+                        class="forecast-card <%= date === selectedDate ? 'active' : '' %>"
                     >
-                        View This Day
+
+                        <p class="forecast-date">
+                            <%= index === 0 ? "Today" : date %>
+                        </p>
+
+                        <div class="forecast-icon">🌤️</div>
+
+                        <p class="forecast-description">
+                            <%= dailyDescriptions[index] %>
+                        </p>
+
+                        <h3>
+                            <%= Math.round(daily.temperature_2m_max[index]) %>°
+                        </h3>
+
+                        <p class="forecast-low">
+                            Low <%= Math.round(daily.temperature_2m_min[index]) %>°
+                        </p>
+
+                        <div class="forecast-extra">
+                            <span>🌧️ <%= daily.precipitation_probability_max[index] ?? "N/A" %>%</span>
+                            <span>☀️ <%= daily.uv_index_max[index] %></span>
+                        </div>
+
+                        <span class="forecast-link">
+                            View forecast →
+                        </span>
+
                     </a>
 
-                </div>
+                <% }) %>
 
-            <% }) %>
-
+            </div>
         </section>
 
-        <!-- WeatherWise Fashion Picks -->
+        <!-- Fashion Recommendations -->
         <section class="fashion-section">
 
-            <h2 class="section-title">
-             WeatherWise Fashion Picks
-            </h2>
-
-            <p class="fashion-intro">
-                Your outfit ideas for
-                <%= selectedDate %> in <%= city %>, <%= country %>.
-            </p>
-
-            <div class="weather-card">
-                <h3>Weather Advice</h3>
-                <p><%= fashion.reason %></p>
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">STYLE MEETS WEATHER</p>
+                    <h2>WeatherWise Fashion Picks</h2>
+                    <p class="section-description">
+                        Outfit inspiration for <%= selectedDate %> in
+                        <%= city %>, <%= country %>.
+                    </p>
+                </div>
+                <span class="section-icon">👕</span>
             </div>
 
-            <!-- Men's Outfit -->
-            <div class="fashion-category">
+            <div class="fashion-grid">
 
-                <h3>For the Guys 👔</h3>
+                <!-- Men's Outfit -->
+                <article class="fashion-card">
 
-                <div class="product-card">
+                    <div class="fashion-image">
+                        <% if (maleProducts && maleProducts.length > 0) { %>
+                            <img
+                                src="<%= maleProducts[0].image %>"
+                                alt="Men's weather-appropriate outfit"
+                                loading="lazy"
+                            >
+                        <% } else { %>
+                            <div class="image-placeholder">
+                                Outfit image unavailable
+                            </div>
+                        <% } %>
+                    </div>
 
-                    <% if (maleProducts && maleProducts.length > 0) { %>
-
-                        <img
-                            src="<%= maleProducts[0].image %>"
-                            alt="Men's outfit recommendation"
-                            loading="lazy"
-                        >
-
-                    <% } else { %>
-
-                        <p>Men's outfit image is currently unavailable.</p>
-
-                    <% } %>
-
-                    <div class="product-details">
-
-                        <h4>Recommended Men's Outfit</h4>
-
+                    <div class="fashion-content">
+                        <span class="fashion-category-label">MEN'S STYLE</span>
+                        <h3>For the Guys</h3>
                         <p><%= fashion.maleOutfit %></p>
-
                     </div>
 
-                </div>
+                </article>
+
+                <!-- Women's Outfit -->
+                <article class="fashion-card">
+
+                    <div class="fashion-image">
+                        <% if (femaleProducts && femaleProducts.length > 0) { %>
+                            <img
+                                src="<%= femaleProducts[0].image %>"
+                                alt="Women's weather-appropriate outfit"
+                                loading="lazy"
+                            >
+                        <% } else { %>
+                            <div class="image-placeholder">
+                                Outfit image unavailable
+                            </div>
+                        <% } %>
+                    </div>
+
+                    <div class="fashion-content">
+                        <span class="fashion-category-label">WOMEN'S STYLE</span>
+                        <h3>For the Girls</h3>
+                        <p><%= fashion.femaleOutfit %></p>
+                    </div>
+
+                </article>
 
             </div>
+        </section>
 
-            <!-- Women's Outfit -->
-            <div class="fashion-category">
+        <!-- Activity Suggestions -->
+        <section class="activity-section">
 
-                <h3>For the Girls 👗</h3>
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">MAKE THE MOST OF YOUR DAY</p>
+                    <h2>Things to Do</h2>
+                    <p class="section-description">
+                        Suggestions for <%= selectedDate %> in <%= city %>.
+                    </p>
+                </div>
+                <span class="section-icon">🌴</span>
+            </div>
 
-                <div class="product-card">
+            <div class="activity-message">
+                <p><%= activities.message %></p>
+                <div class="best-time">
+                    <span>🕒</span>
+                    <div>
+                        <small>RECOMMENDED TIME</small>
+                        <strong><%= activities.bestTime %></strong>
+                    </div>
+                </div>
+            </div>
 
-                    <% if (femaleProducts && femaleProducts.length > 0) { %>
+            <div class="activity-grid">
 
-                        <img
-                            src="<%= femaleProducts[0].image %>"
-                            alt="Women's outfit recommendation"
-                            loading="lazy"
-                        >
+                <!-- Outdoor Activities -->
+                <article class="activity-card outdoor-card">
+
+                    <div class="activity-card-heading">
+                        <span>☀️</span>
+                        <h3>Outdoor Activities</h3>
+                    </div>
+
+                    <% if (activities.goodToGo.length > 0) { %>
+
+                        <ul>
+                            <% activities.goodToGo.forEach(activity => { %>
+                                <li><%= activity %></li>
+                            <% }) %>
+                        </ul>
 
                     <% } else { %>
 
-                        <p>Women's outfit image is currently unavailable.</p>
+                        <p>
+                            Outdoor activities are not recommended under
+                            the current forecast conditions.
+                        </p>
 
                     <% } %>
 
-                    <div class="product-details">
+                </article>
 
-                        <h4>Recommended Women's Outfit</h4>
+                <!-- Indoor Activities -->
+                <article class="activity-card indoor-card">
 
-                        <p><%= fashion.femaleOutfit %></p>
-
+                    <div class="activity-card-heading">
+                        <span>🏠</span>
+                        <h3>Indoor Alternatives</h3>
                     </div>
-
-                </div>
-
-            </div>
-
-            <!-- Fashion Tips -->
-            <% if (fashion.tips && fashion.tips.length > 0) { %>
-
-                <div class="fashion-tips">
-
-                    <h3>✨ Quick Fashion Tips</h3>
 
                     <ul>
-                        <% fashion.tips.forEach(tip => { %>
-                            <li><%= tip %></li>
+                        <% activities.indoor.forEach(activity => { %>
+                            <li><%= activity %></li>
                         <% }) %>
                     </ul>
 
-                </div>
+                </article>
 
-            <% } %>
+            </div>
 
         </section>
 
-<!-- Activity Suggestions -->
-<section class="activity-section">
-
-    <h2 class="section-title">
-        Things to Do on <%= selectedDate %> 🌴
-    </h2>
-
-    <p class="activity-message">
-        <%= activities.message %>
-    </p>
-
-    <p class="best-time">
-        <strong>Best time:</strong>
-        <%= activities.bestTime %>
-    </p>
-
-    <div class="activity-container">
-
-        <!-- Good to Go -->
-        <div class="activity-card">
-
-            <h3>☀️ Good to Go</h3>
-
-            <% if (activities.goodToGo.length > 0) { %>
-
-                <ul>
-                    <% activities.goodToGo.forEach(activity => { %>
-                        <li><%= activity %></li>
-                    <% }) %>
-                </ul>
-
-            <% } else { %>
-
-                <p>
-                    Outdoor activities are not recommended right now.
-                    Check the suggestions for a better time.
-                </p>
-
-            <% } %>
-
-        </div>
-
-        <!-- Indoor Alternatives -->
-        <div class="activity-card">
-
-            <h3>🏠 Indoor Alternatives</h3>
-
-            <ul>
-                <% activities.indoor.forEach(activity => { %>
-                    <li><%= activity %></li>
-                <% }) %>
-            </ul>
-
-        </div>
-
-    </div>
-
-</section>
-
-<main>
-        <a href="/" class="btn">← Search Another City</a>
+        <!-- Bottom Navigation -->
+        <section class="bottom-search">
+            <h2>Planning somewhere else?</h2>
+            <p>Check the weather and get recommendations for another city.</p>
+            <a href="/" class="primary-button">Search Another City →</a>
+        </section>
 
     </main>
 
-    <footer>
-        <p>WeatherWise © 2026 | Check the Weather. Dress the Part.</p>
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="container footer-content">
+            <a href="/" class="logo">
+                <span class="logo-icon">☀</span>
+                <span>WeatherWise</span>
+            </a>
+
+            <p>WeatherWise © 2026. Check the Weather. Dress the Part.</p>
+        </div>
     </footer>
 
 </body>

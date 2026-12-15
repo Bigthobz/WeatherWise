@@ -303,6 +303,7 @@ app.get("/weather", async (req, res) => {
             );
 
         });
+        
        //Generate weatherbriefing
         const weatherBriefing = getWeatherBriefing({
         daily: selectedDaily,
