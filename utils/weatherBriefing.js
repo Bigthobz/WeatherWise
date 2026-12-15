@@ -1,7 +1,7 @@
 
 function getWeatherBriefing(weather) {
-    const daily = weather.daily;
-    const hourly = weather.hourly;
+    const daily = weather.daily || {};
+    const hourly = weather.hourly || {};
 
     const maxTemp = daily.temperature_2m_max?.[0] ?? 0;
     const minTemp = daily.temperature_2m_min?.[0] ?? 0;
@@ -18,22 +18,31 @@ function getWeatherBriefing(weather) {
     const expectedRainfall =
         daily.precipitation_sum?.[0] ?? 0;
 
-    const uvIndex = daily.uv_index_max?.[0] ?? 0;
-    const windSpeed = daily.wind_speed_10m_max?.[0] ?? 0;
-    const weatherCode = daily.weather_code?.[0] ?? 0;
+    const uvIndex =
+        daily.uv_index_max?.[0] ?? 0;
 
-    // Average humidity across the selected day's available hours.
+    const windSpeed =
+        daily.wind_speed_10m_max?.[0] ?? 0;
+
+    const weatherCode =
+        daily.weather_code?.[0] ?? 0;
+
+    // Calculate average humidity across available forecast hours.
     const humidityValues = hourly.relative_humidity_2m ?? [];
 
     const averageHumidity = humidityValues.length
         ? Math.round(
-            humidityValues.reduce((sum, value) => sum + value, 0) /
-            humidityValues.length
+            humidityValues.reduce(
+                (sum, value) => sum + value,
+                0
+            ) / humidityValues.length
         )
         : null;
 
-    // Identify the hottest forecast hour using feels-like temperature.
-    const feelsLikeValues = hourly.apparent_temperature ?? [];
+    // Identify the hottest available forecast hour using feels-like temperature.
+    const feelsLikeValues =
+        hourly.apparent_temperature ?? [];
+
     const timeValues = hourly.time ?? [];
 
     let hottestPeriod = null;
@@ -46,11 +55,17 @@ function getWeatherBriefing(weather) {
         const time = timeValues[hottestIndex];
 
         if (time) {
-            const hour = Number(time.slice(11, 13));
-            const period = hour >= 12 ? "PM" : "AM";
-            const formattedHour = hour % 12 || 12;
+            const timePart = time.split("T")[1];
 
-            hottestPeriod = `${formattedHour}:00 ${period}`;
+            if (timePart) {
+                const hour = Number(timePart.slice(0, 2));
+
+                const period = hour >= 12 ? "PM" : "AM";
+                const formattedHour = hour % 12 || 12;
+
+                hottestPeriod =
+                    `${formattedHour}:00 ${period}`;
+            }
         }
     }
 
@@ -62,21 +77,32 @@ function getWeatherBriefing(weather) {
         80, 81, 82
     ].includes(weatherCode);
 
-    // 1. Weather summary: describe the overall conditions.
+    // 1. Weather summary.
     let summary;
 
     if (isStormy) {
-        summary = "Thunderstorms are expected. Conditions may change quickly, so take care when planning outdoor activities.";
+        summary =
+            "Thunderstorms are expected. Conditions may change quickly, so take care when planning outdoor activities.";
+
     } else if (isRainy || rainChance >= 60) {
-        summary = "Rain is expected during the day. Keep changing conditions in mind when planning your activities.";
+        summary =
+            "Rain is expected during the day. Keep changing conditions in mind when planning your activities.";
+
     } else if (maxFeelsLike >= 35) {
-        summary = `Hot conditions are expected, with temperatures reaching ${Math.round(maxTemp)}°C and feeling as high as ${Math.round(maxFeelsLike)}°C.`;
+        summary =
+            `Hot conditions are expected, with temperatures reaching ${Math.round(maxTemp)}°C and feeling as high as ${Math.round(maxFeelsLike)}°C.`;
+
     } else if (maxTemp >= 30) {
-        summary = `Warm conditions are expected, with temperatures reaching ${Math.round(maxTemp)}°C.`;
+        summary =
+            `Warm conditions are expected, with temperatures reaching ${Math.round(maxTemp)}°C.`;
+
     } else if (minTemp <= 18) {
-        summary = `Mild conditions are expected, with cooler temperatures early and later in the day.`;
+        summary =
+            "Mild conditions are expected, with cooler temperatures early and later in the day.";
+
     } else {
-        summary = `Generally mild conditions are expected, with temperatures ranging from ${Math.round(minTemp)}°C to ${Math.round(maxTemp)}°C.`;
+        summary =
+            `Generally mild conditions are expected, with temperatures ranging from ${Math.round(minTemp)}°C to ${Math.round(maxTemp)}°C.`;
     }
 
     // 2. What this means: explain the weather factors.
@@ -86,6 +112,7 @@ function getWeatherBriefing(weather) {
         insights.push(
             "The feels-like temperature is very high. Your body may find it harder to lose heat, especially during physical activity."
         );
+
     } else if (maxFeelsLike >= 30) {
         insights.push(
             "It may feel warmer than the actual air temperature, particularly during the hottest part of the day."
@@ -96,6 +123,7 @@ function getWeatherBriefing(weather) {
         insights.push(
             "Humidity is high, which can make sweating less effective at cooling your body."
         );
+
     } else if (averageHumidity !== null && averageHumidity >= 65) {
         insights.push(
             "Moderately high humidity may add to the feeling of warmth."
@@ -106,6 +134,7 @@ function getWeatherBriefing(weather) {
         insights.push(
             `There is a significant chance of rain, with approximately ${Number(expectedRainfall).toFixed(1)} mm forecast.`
         );
+
     } else if (rainChance >= 30) {
         insights.push(
             "There is some possibility of rain, although rainfall is not certain."
@@ -116,6 +145,7 @@ function getWeatherBriefing(weather) {
         insights.push(
             "UV levels are very high, increasing the risk of sun damage during prolonged exposure."
         );
+
     } else if (uvIndex >= 6) {
         insights.push(
             "UV levels are high, so prolonged exposure to direct sunlight is best limited."
@@ -128,7 +158,7 @@ function getWeatherBriefing(weather) {
         );
     }
 
-    // 3. Practical recommendations: give actionable advice.
+    // 3. Practical recommendations.
     const recommendations = [];
 
     if (isStormy) {
@@ -139,8 +169,9 @@ function getWeatherBriefing(weather) {
 
     if (maxFeelsLike >= 35) {
         recommendations.push(
-            "Stay hydrated and limit strenuous outdoor activity during the hottest hours."
+            "Stay hydrated and limit strenuous outdoor activity during periods of intense heat."
         );
+
     } else if (maxFeelsLike >= 30) {
         recommendations.push(
             "Drink water regularly and take breaks if spending extended periods outdoors."
@@ -162,12 +193,6 @@ function getWeatherBriefing(weather) {
     if (windSpeed >= 30) {
         recommendations.push(
             "Be cautious around exposed areas and unsecured outdoor objects."
-        );
-    }
-
-    if (hottestPeriod && maxFeelsLike >= 30) {
-        recommendations.push(
-            `If possible, schedule demanding outdoor activities away from the hottest forecast period, around ${hottestPeriod}.`
         );
     }
 

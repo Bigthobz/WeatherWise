@@ -239,75 +239,58 @@
             </div>
         </section>
 
-        <!-- Fashion Recommendations -->
-        <section class="fashion-section">
+       <!-- Fashion Reccommendation -->
+        
+<div class="fashion-grid">
 
-            <div class="section-heading">
-                <div>
-                    <p class="eyebrow">STYLE MEETS WEATHER</p>
-                    <h2>WeatherWise Fashion Picks</h2>
-                    <p class="section-description">
-                        Outfit inspiration for <%= selectedDate %> in
-                        <%= city %>, <%= country %>.
-                    </p>
-                </div>
-                <span class="section-icon">👕</span>
-            </div>
+    <!-- Men's Outfit -->
+    <div class="fashion-card">
+        <% if (maleProducts && maleProducts.length > 0) { %>
+            <img
+                src="<%= maleProducts[0].image %>"
+                alt="Men's full-body outfit recommendation"
+                loading="lazy"
+            >
+            <p class="fashion-description">
+                <%= fashion.maleOutfit %>
+            </p>
+            <a
+                href="<%= maleProducts[0].attributionUrl %>"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                View photo on Unsplash
+            </a>
+        <% } else { %>
+            <p>Men's outfit image is currently unavailable.</p>
+        <% } %>
+    </div>
 
-            <div class="fashion-grid">
+    <!-- Women's Outfit -->
+    <div class="fashion-card">
+        <% if (femaleProducts && femaleProducts.length > 0) { %>
+            <img
+                src="<%= femaleProducts[0].image %>"
+                alt="Women's full-body outfit recommendation"
+                loading="lazy"
+            >
+            <p class="fashion-description">
+                <%= fashion.femaleOutfit %>
+            </p>
+            <a
+                href="<%= femaleProducts[0].attributionUrl %>"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                View photo on Unsplash
+            </a>
+        <% } else { %>
+            <p>Women's outfit image is currently unavailable.</p>
+        <% } %>
+    </div>
 
-                <!-- Men's Outfit -->
-                <article class="fashion-card">
+</div>
 
-                    <div class="fashion-image">
-                        <% if (maleProducts && maleProducts.length > 0) { %>
-                            <img
-                                src="<%= maleProducts[0].image %>"
-                                alt="Men's weather-appropriate outfit"
-                                loading="lazy"
-                            >
-                        <% } else { %>
-                            <div class="image-placeholder">
-                                Outfit image unavailable
-                            </div>
-                        <% } %>
-                    </div>
-
-                    <div class="fashion-content">
-                        <span class="fashion-category-label">MEN'S STYLE</span>
-                        <h3>For the Guys</h3>
-                        <p><%= fashion.maleOutfit %></p>
-                    </div>
-
-                </article>
-
-                <!-- Women's Outfit -->
-                <article class="fashion-card">
-
-                    <div class="fashion-image">
-                        <% if (femaleProducts && femaleProducts.length > 0) { %>
-                            <img
-                                src="<%= femaleProducts[0].image %>"
-                                alt="Women's weather-appropriate outfit"
-                                loading="lazy"
-                            >
-                        <% } else { %>
-                            <div class="image-placeholder">
-                                Outfit image unavailable
-                            </div>
-                        <% } %>
-                    </div>
-
-                    <div class="fashion-content">
-                        <span class="fashion-category-label">WOMEN'S STYLE</span>
-                        <h3>For the Girls</h3>
-                        <p><%= fashion.femaleOutfit %></p>
-                    </div>
-
-                </article>
-
-            </div>
-        </section>
 
         <!-- Activity Suggestions -->
         <section class="activity-section">

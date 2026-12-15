@@ -905,3 +905,358 @@ input {
     }
 
 }
+/* =================================
+   WEATHERWISE SEARCH PAGE
+================================= */
+
+.search-page {
+    background: #f5f8fc;
+    min-height: 100vh;
+}
+
+.search-hero {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 100px 30px 80px;
+    min-height: 570px;
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    align-items: center;
+    gap: 60px;
+}
+
+.search-content {
+    max-width: 650px;
+}
+
+.search-eyebrow {
+    display: inline-block;
+    color: #2878d0;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 22px;
+}
+
+.search-content h1 {
+    font-family: "Manrope", sans-serif;
+    font-size: clamp(42px, 5vw, 65px);
+    line-height: 1.12;
+    letter-spacing: -2px;
+    color: #172b46;
+    margin: 0 0 24px;
+}
+
+.search-content h1 span {
+    color: #3488df;
+}
+
+.search-description {
+    color: #65758b;
+    font-size: 17px;
+    line-height: 1.8;
+    max-width: 510px;
+    margin-bottom: 35px;
+}
+
+.search-form {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    max-width: 570px;
+}
+
+.search-input-wrapper {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #ffffff;
+    border: 1px solid #dce5ef;
+    border-radius: 12px;
+    padding: 0 16px;
+    min-height: 58px;
+}
+
+.search-icon {
+    font-size: 18px;
+}
+
+.search-input-wrapper input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #172b46;
+    font-size: 15px;
+}
+
+.search-input-wrapper input::placeholder {
+    color: #9aa8b8;
+}
+
+.search-form button {
+    border: none;
+    border-radius: 12px;
+    padding: 0 23px;
+    min-height: 58px;
+    background: #287bd0;
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s ease;
+}
+
+.search-form button:hover {
+    background: #1764b4;
+}
+
+.search-form button span {
+    margin-left: 8px;
+    font-size: 17px;
+}
+
+.search-hint {
+    color: #8997a8;
+    font-size: 12px;
+    margin-top: 18px;
+}
+
+/* Decorative visual */
+
+.search-visual {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 350px;
+}
+
+.visual-card {
+    position: relative;
+    width: 310px;
+    min-height: 270px;
+    padding: 35px;
+    border-radius: 25px;
+    color: white;
+    background: linear-gradient(145deg, #398fe5, #1d5fae);
+    box-shadow: 0 25px 60px rgba(39, 111, 190, 0.2);
+    overflow: hidden;
+}
+
+.visual-card > span {
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: 800;
+    opacity: 0.8;
+}
+
+.visual-card h2 {
+    font-family: "Manrope", sans-serif;
+    font-size: 29px;
+    line-height: 1.3;
+    margin-top: 35px;
+    position: relative;
+    z-index: 1;
+}
+
+.visual-card p {
+    font-size: 12px;
+    opacity: 0.85;
+}
+
+.visual-weather {
+    position: absolute;
+    right: 15px;
+    bottom: 10px;
+    font-size: 100px;
+    opacity: 0.35;
+}
+
+.visual-sun {
+    position: absolute;
+    top: 0;
+    right: 5px;
+    font-size: 95px;
+    z-index: 2;
+    filter: drop-shadow(0 8px 15px rgba(0,0,0,0.08));
+}
+
+/* Features */
+
+.search-features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+    padding-top: 25px;
+    padding-bottom: 80px;
+}
+
+.feature-item {
+    background: white;
+    padding: 30px;
+    border: 1px solid #e8eef5;
+    border-radius: 17px;
+}
+
+.feature-item > span {
+    font-size: 30px;
+}
+
+.feature-item h3 {
+    color: #203650;
+    font-size: 17px;
+    margin: 18px 0 9px;
+}
+
+.feature-item p {
+    color: #78879a;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+/* Search page responsive layout */
+
+@media (max-width: 850px) {
+    .search-hero {
+        grid-template-columns: 1fr;
+        gap: 30px;
+        padding-top: 70px;
+    }
+
+    .search-visual {
+        min-height: 300px;
+    }
+
+    .search-features {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 550px) {
+    .search-hero {
+        padding: 55px 20px 40px;
+    }
+
+    .search-content h1 {
+        font-size: 42px;
+        letter-spacing: -1.5px;
+    }
+
+    .search-description {
+        font-size: 15px;
+    }
+
+    .search-form {
+        flex-direction: column;
+    }
+
+    .search-form button {
+        width: 100%;
+    }
+
+    .visual-card {
+        width: 270px;
+    }
+
+    .search-features {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+}
+
+/* FULL OUTFIT DISPLAY */
+
+.fashion-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+}
+
+.fashion-card {
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e8eef5;
+    border-radius: 18px;
+}
+
+.fashion-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: contain;
+    object-position: center top;
+    background: #f3f5f8;
+}
+
+.fashion-card h3 {
+    padding: 18px 20px 5px;
+    margin: 0;
+}
+
+.fashion-card p {
+    padding: 0 20px 18px;
+}
+
+@media (max-width: 650px) {
+    .fashion-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* FASHION PICKS */
+
+.fashion-section {
+    margin: 55px 0;
+}
+
+.fashion-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+}
+
+.fashion-card {
+    background: #fff;
+    border: 1px solid #e8eef5;
+    border-radius: 18px;
+    overflow: hidden;
+}
+
+.fashion-card img {
+    display: block;
+    width: 100%;
+    height: 520px;
+    object-fit: contain;
+    object-position: center;
+    background: #f4f6f9;
+}
+
+.fashion-card-content {
+    padding: 18px 22px;
+}
+
+.fashion-card-content h3 {
+    margin: 0;
+    color: #203650;
+}
+
+@media (max-width: 700px) {
+    .fashion-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .fashion-card img {
+        height: 480px;
+    }
+}
+/* Space between forecast and fashion sections */
+.fashion-grid {
+    margin-top: 40px;
+}

@@ -303,7 +303,7 @@ app.get("/weather", async (req, res) => {
             );
 
         });
-        
+
        //Generate weatherbriefing
         const weatherBriefing = getWeatherBriefing({
         daily: selectedDaily,
@@ -392,6 +392,9 @@ app.get("/weather", async (req, res) => {
                     )
 
                 ]);
+
+                console.log("Men's image:", maleProducts[0]?.image);
+                console.log("Women's image:", femaleProducts[0]?.image);
 
         } catch (error) {
 

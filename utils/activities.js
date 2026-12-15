@@ -1,28 +1,30 @@
+
 function getActivitySuggestions(weather) {
-    const current = weather.current;
-    const daily = weather.daily;
+    const current = weather.current || {};
+    const daily = weather.daily || {};
     const hourly = weather.hourly || {};
 
-    const isToday = weather.isToday;
+    const isToday = weather.isToday === true;
+
     const temperature = current.apparent_temperature ?? 28;
     const humidity = current.relative_humidity_2m ?? 50;
     const uvIndex = daily.uv_index_max?.[0] ?? 0;
-    const rainChance =
-        daily.precipitation_probability_max?.[0] ?? 0;
+    const rainChance = daily.precipitation_probability_max?.[0] ?? 0;
     const windSpeed = current.wind_speed_10m ?? 0;
-    const weatherCode = current.weather_code ?? 0;
+    const weatherCode = current.weather_code ?? daily.weather_code?.[0] ?? 0;
 
     const stormCodes = [95, 96, 99];
 
     const rainyCodes = [
-        51, 53, 55, 61, 63, 65,
+        51, 53, 55, 56, 57,
+        61, 63, 65, 66, 67,
         80, 81, 82
     ];
 
     const isStormy = stormCodes.includes(weatherCode);
     const isRaining = rainyCodes.includes(weatherCode);
 
-    // Activities that are suitable for different conditions
+    // Activities suitable for different temperature conditions.
     const outdoorActivities = {
         hot: [
             "Enjoy a relaxed beach or resort visit",
@@ -57,43 +59,42 @@ function getActivitySuggestions(weather) {
         "Visit an indoor entertainment centre"
     ];
 
-    // Convert forecast time into a readable time
+    // Format forecast time without relying on the server's timezone.
     function formatTime(time) {
         if (!time) return "";
 
-        const date = new Date(time);
+        const timePart = time.split("T")[1];
 
-        return date.toLocaleTimeString("en", {
-            hour: "numeric",
-            minute: "2-digit",
-            hour12: true
-        });
+        if (!timePart) return "";
+
+        const [hourString, minute] = timePart.split(":");
+        const hour = Number(hourString);
+
+        if (Number.isNaN(hour)) return "";
+
+        const period = hour >= 12 ? "PM" : "AM";
+        const formattedHour = hour % 12 || 12;
+
+        return `${formattedHour}:${minute} ${period}`;
     }
 
-    // Check whether an hourly forecast is suitable for outdoor activities
-    function assessHour(index) {
-        const temp = hourly.apparent_temperature?.[index] ?? 28;
-        const hourHumidity =
-            hourly.relative_humidity_2m?.[index] ?? humidity;
-        const hourUv = hourly.uv_index?.[index] ?? uvIndex;
-        const hourWind =
-            hourly.wind_speed_10m?.[index] ?? windSpeed;
-        const hourCode = hourly.weather_code?.[index] ?? 0;
-
-        const storm = stormCodes.includes(hourCode);
-        const rain = rainyCodes.includes(hourCode);
-
-        const safeForOutdoors =
-            !storm &&
-            !rain &&
-            hourWind < 35;
-
+    // Calculate comfort and outdoor suitability.
+    function assessConditions(
+        temp,
+        hourHumidity,
+        hourUv,
+        hourWind,
+        storm,
+        rain
+    ) {
         let comfortScore = 100;
 
         if (storm) comfortScore -= 100;
         if (rain) comfortScore -= 60;
+
         if (hourWind >= 35) comfortScore -= 50;
-        if (hourWind >= 25) comfortScore -= 20;
+        else if (hourWind >= 25) comfortScore -= 20;
+
         if (temp >= 35) comfortScore -= 35;
         else if (temp >= 32) comfortScore -= 20;
         else if (temp >= 30) comfortScore -= 10;
@@ -111,12 +112,53 @@ function getActivitySuggestions(weather) {
             wind: hourWind,
             storm,
             rain,
-            safeForOutdoors,
+            safeForOutdoors:
+                !storm && !rain && hourWind < 35,
             comfortScore
         };
     }
 
-    // Find the most comfortable forecast hour
+    // Assess an individual hourly forecast.
+    function assessHour(index) {
+        const temp =
+            hourly.apparent_temperature?.[index] ?? 28;
+
+        const hourHumidity =
+            hourly.relative_humidity_2m?.[index] ?? humidity;
+
+        const hourUv =
+            hourly.uv_index?.[index] ?? uvIndex;
+
+        const hourWind =
+            hourly.wind_speed_10m?.[index] ?? windSpeed;
+
+        const hourCode =
+            hourly.weather_code?.[index] ?? 0;
+
+        const storm = stormCodes.includes(hourCode);
+        const rain = rainyCodes.includes(hourCode);
+
+        return assessConditions(
+            temp,
+            hourHumidity,
+            hourUv,
+            hourWind,
+            storm,
+            rain
+        );
+    }
+
+    // Assess the actual current conditions.
+    const currentConditions = assessConditions(
+        temperature,
+        humidity,
+        uvIndex,
+        windSpeed,
+        isStormy,
+        isRaining
+    );
+
+    // Assess all available forecast hours.
     const hourlyTimes = hourly.time || [];
 
     const assessedHours = hourlyTimes.map((time, index) => ({
@@ -125,42 +167,23 @@ function getActivitySuggestions(weather) {
         ...assessHour(index)
     }));
 
+    // Find the most comfortable hours suitable for outdoor activities.
     const suitableHours = assessedHours
         .filter(hour => hour.safeForOutdoors)
         .sort((a, b) => b.comfortScore - a.comfortScore);
 
     const bestHour = suitableHours[0];
 
-    // Today's current conditions determine what is suitable right now.
+    // Today's actual conditions determine suitability now.
     // For future dates, use the first available forecast hour.
     const startingConditions = isToday
-        ? {
-            temp: temperature,
-            humidity,
-            uv: uvIndex,
-            wind: windSpeed,
-            storm: isStormy,
-            rain: isRaining,
-            safeForOutdoors:
-                !isStormy && !isRaining && windSpeed < 35
-        }
-        : assessedHours[0] || {
-            temp: temperature,
-            humidity,
-            uv: uvIndex,
-            wind: windSpeed,
-            storm: isStormy,
-            rain: isRaining,
-            safeForOutdoors:
-                !isStormy && !isRaining && windSpeed < 35
-        };
+        ? currentConditions
+        : assessedHours[0] || currentConditions;
 
-    let message = "";
-    let goodToGo = [];
-    let betterLater = [];
-    let bestTime = "";
+    const startingComfortScore =
+        startingConditions.comfortScore;
 
-    // Decide which activities fit the temperature
+    // Select activities based on temperature.
     function getActivitiesForTemperature(temp) {
         if (temp >= 32) {
             return outdoorActivities.hot;
@@ -173,31 +196,41 @@ function getActivitySuggestions(weather) {
         return outdoorActivities.comfortable;
     }
 
-    // Current or selected forecast conditions are unsuitable
+    let message = "";
+    let goodToGo = [];
+    let betterLater = [];
+    let bestTime = "";
+
+    // Determine whether outdoor activities are suitable now.
     if (!startingConditions.safeForOutdoors) {
+
         if (startingConditions.storm) {
             message =
                 "Thunderstorms are indicated. Avoid outdoor activities while storms are occurring.";
+
         } else if (startingConditions.rain) {
             message =
                 "Rainy conditions are indicated. Consider indoor activities until the rain clears.";
+
         } else {
             message =
                 "Outdoor conditions may be uncomfortable. Consider indoor activities or wait for calmer weather.";
         }
 
-        // Check whether later hours become suitable
+        // Check whether conditions improve later.
         if (bestHour) {
             betterLater = getActivitiesForTemperature(bestHour.temp);
 
             bestTime =
                 `Conditions look more suitable around ${formatTime(bestHour.time)}.`;
+
         } else {
             bestTime =
                 "No clearly suitable outdoor period was found in the available hourly forecast.";
         }
 
     } else {
+
         message =
             "Outdoor activities are possible. Choose something enjoyable and remember to stay comfortable.";
 
@@ -205,38 +238,29 @@ function getActivitySuggestions(weather) {
             startingConditions.temp
         );
 
-        // Recommend a later time if it is noticeably more comfortable
+        // Only recommend a later time when conditions are
+        // meaningfully better than the starting conditions.
+        const referenceTime = isToday
+            ? (current.time || hourlyTimes[0] || "")
+            : (hourlyTimes[0] || "");
+
         if (
             bestHour &&
+            bestHour.time > referenceTime &&
             bestHour.comfortScore >= 70 &&
-            bestHour.comfortScore >=
-                (assessHour(0).comfortScore + 15)
+            bestHour.comfortScore >= startingComfortScore + 15
         ) {
-            const bestHourIsLater =
-                bestHour.time > (hourlyTimes[0] || "");
+            betterLater = getActivitiesForTemperature(
+                bestHour.temp
+            );
 
-            if (bestHourIsLater) {
-                betterLater = getActivitiesForTemperature(
-                    bestHour.temp
-                );
-
-                bestTime =
-                    `You may enjoy outdoor activities more around ${formatTime(bestHour.time)}.`;
-            }
-        }
-
-        if (!bestTime && bestHour) {
             bestTime =
-                `Outdoor conditions look suitable around ${formatTime(bestHour.time)}.`;
-        }
-
-        if (!bestTime) {
-            bestTime =
-                "Choose the cooler parts of the day for longer outdoor activities.";
+                `You may enjoy outdoor activities more around ${formatTime(bestHour.time)}.`;
         }
     }
 
-    // Weather tips: rain probability is only a precaution
+    // Weather precautions.
+    // Rain probability alone does not automatically prevent outdoor activities.
     const tips = [];
 
     if (rainChance >= 40) {
@@ -263,7 +287,7 @@ function getActivitySuggestions(weather) {
         );
     }
 
-    // Keep the outdoor property for compatibility with the old dashboard.
+    // Keep the outdoor property for compatibility with the dashboard.
     const outdoor = [
         ...goodToGo,
         ...betterLater
