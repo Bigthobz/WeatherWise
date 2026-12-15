@@ -7,6 +7,7 @@ import NodeCache from "node-cache";
 import getFashionRecommendations from "./utils/fashion.js";
 import getActivitySuggestions from "./utils/activities.js";
 import getClothingProducts from "./utils/products.js";
+import getWeatherBriefing from "./utils/weatherBriefing.js";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -160,6 +161,7 @@ async function getWeatherData(latitude, longitude) {
                     "apparent_temperature_max",
                     "apparent_temperature_min",
                     "precipitation_probability_max",
+                    "precipitation_sum",
                     "uv_index_max",
                     "wind_speed_10m_max"
                 ].join(","),
@@ -301,6 +303,11 @@ app.get("/weather", async (req, res) => {
             );
 
         });
+       //Generate weatherbriefing
+        const weatherBriefing = getWeatherBriefing({
+        daily: selectedDaily,
+        hourly: selectedHourly
+     });
 
         // ==========================================
         // FASHION RECOMMENDATIONS
@@ -415,6 +422,9 @@ app.get("/weather", async (req, res) => {
             current: selectedWeather.current,
 
             daily,
+
+            weatherBriefing,
+
 
             description: getWeatherDescription(
                 selectedWeather.current.weather_code

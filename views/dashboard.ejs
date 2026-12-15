@@ -25,54 +25,93 @@
             Weather in <%= city %>, <%= country %>
         </h2>
 
-        <!-- Selected Day Weather -->
-        <section class="weather-card">
+       
+<!-- Selected Day Weather -->
+<section class="weather-card">
 
-            <h3>🌤️ Weather Forecast</h3>
+    <h3>🌤️ Weather Forecast</h3>
 
+    <p>
+        Forecast for
+        <strong><%= selectedDate %></strong>
+    </p>
+
+    <div class="temperature">
+        <%= Math.round(weatherBriefing.maxTemp) %>°C
+    </div>
+
+    <h2><%= description %></h2>
+
+    <p>
+        High: <strong><%= Math.round(weatherBriefing.maxTemp) %>°C</strong>
+        |
+        Low: <strong><%= Math.round(weatherBriefing.minTemp) %>°C</strong>
+    </p>
+
+    <p>
+        Feels like:
+        <strong>
+            <%= Math.round(weatherBriefing.minFeelsLike) %>°C –
+            <%= Math.round(weatherBriefing.maxFeelsLike) %>°C
+        </strong>
+    </p>
+
+    <div class="weather-details">
+
+        <div class="detail">
+            <strong>💧 Average Humidity</strong>
             <p>
-                Forecast for
-                <strong><%= selectedDate %></strong>
+                <%= weatherBriefing.averageHumidity !== null
+                    ? weatherBriefing.averageHumidity + "%"
+                    : "N/A" %>
             </p>
+        </div>
 
-            <div class="temperature">
-                <%= Math.round(current.temperature_2m) %>°C
-            </div>
+        <div class="detail">
+            <strong>💨 Maximum Wind</strong>
+            <p><%= weatherBriefing.windSpeed %> km/h</p>
+        </div>
 
-            <h2><%= description %></h2>
+        <div class="detail">
+            <strong>🌧️ Rain Probability</strong>
+            <p><%= weatherBriefing.rainChance %>%</p>
+        </div>
 
-            <p>
-                Expected feels-like temperature:
-                <strong>
-                    <%= Math.round(current.apparent_temperature) %>°C
-                </strong>
-            </p>
+        <div class="detail">
+            <strong>🌦️ Expected Rainfall</strong>
+            <p><%= weatherBriefing.expectedRainfall %> mm</p>
+        </div>
 
-            <div class="weather-details">
+        <div class="detail">
+            <strong>☀️ UV Index</strong>
+            <p><%= weatherBriefing.uvIndex %></p>
+        </div>
 
-                <div class="detail">
-                    <strong>💧 Humidity</strong>
-                    <p><%= current.relative_humidity_2m %>%</p>
-                </div>
+    </div>
 
-                <div class="detail">
-                    <strong>💨 Wind Speed</strong>
-                    <p><%= current.wind_speed_10m %> km/h</p>
-                </div>
+</section>
 
-                <div class="detail">
-                    <strong>🌧️ Precipitation</strong>
-                    <p><%= current.precipitation %> mm</p>
-                </div>
+<!-- Weather Briefing -->
+<section class="weather-card">
 
-                <div class="detail">
-                    <strong>🌡️ Feels Like</strong>
-                    <p><%= Math.round(current.apparent_temperature) %>°C</p>
-                </div>
+    <h3>🌍 Weather Briefing</h3>
 
-            </div>
+    <p><%= weatherBriefing.summary %></p>
 
-        </section>
+    <% if (weatherBriefing.tips.length > 0) { %>
+
+        <h4>Things to Know</h4>
+
+        <ul>
+            <% weatherBriefing.tips.forEach(tip => { %>
+                <li><%= tip %></li>
+            <% }) %>
+        </ul>
+
+    <% } %>
+
+</section>
+
 
         <!-- Seven Day Forecast -->
         <h2 class="section-title">📅 7-Day Forecast</h2>
