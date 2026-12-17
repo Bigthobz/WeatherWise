@@ -1,7 +1,14 @@
 
+# Dependencies
 node_modules/
+
+# Environment variables and secrets
 .env
 .env.*
 !.env.example
+
+# Operating system files
 .DS_Store
+
+# Debug logs
 npm-debug.log*
